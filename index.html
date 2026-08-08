@@ -179,8 +179,8 @@ body {
 /* Textarea */
 .textarea {
   width: 100%;
-  min-height: 140px;
-  max-height: 240px;
+  min-height: 100px;
+  max-height: 180px;
   padding: 12px 14px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
@@ -199,28 +199,77 @@ body {
   background: #fff;
 }
 
-/* Selection hint */
-.selection-hint {
-  margin-top: 10px;
-  font-size: 14px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--primary-light);
-  color: var(--primary);
-  font-weight: 500;
+/* ====== Word Chips ====== */
+.chips-container {
+  margin-top: 14px;
+  line-height: 2.5;
   min-height: 36px;
+}
+
+.chips-placeholder {
+  color: var(--text-hint);
+  font-size: 14px;
+}
+
+.word-chip {
+  display: inline;
+  padding: 5px 3px;
+  border-radius: 5px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.12s, color 0.12s, box-shadow 0.12s;
+  /* Slightly visible boundary to hint tappability */
+  box-shadow: inset 0 0 0 1px transparent;
+}
+
+.word-chip:active {
+  background: #e5e7eb;
+}
+
+.word-chip.selected {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+/* Selection hint row */
+.selection-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  min-height: 32px;
+}
+
+.selection-hint {
+  font-size: 14px;
+  padding: 6px 0;
+  color: var(--text-hint);
+  font-weight: 400;
+  flex: 1;
   word-break: break-all;
 }
 
-.selection-hint.empty {
-  background: #f9fafb;
-  color: var(--text-hint);
-  font-weight: 400;
+.selection-hint.has-selection {
+  color: var(--primary);
+  font-weight: 500;
 }
 
-/* Result area */
+.clear-selection {
+  display: none;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: none;
+  border: none;
+  padding: 6px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-appearance: none;
+}
+.clear-selection:active { color: var(--danger); }
+
+/* ====== Result area ====== */
 .result-area { display: none; }
 
 .result-text {
@@ -254,13 +303,6 @@ body {
 }
 
 .btn-small:active { background: #f3f4f6; }
-
-/* Divider */
-.divider {
-  height: 1px;
-  background: var(--border);
-  margin: 4px 0;
-}
 
 /* Toast */
 .toast {
@@ -340,10 +382,10 @@ body {
 </head>
 <body>
 
-<!-- ====== Toast ====== -->
+<!-- Toast -->
 <div class="toast" id="toast"></div>
 
-<!-- ====== Settings Modal ====== -->
+<!-- Settings Modal -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal-card">
     <div class="modal-title">修改 API Key</div>
@@ -362,12 +404,12 @@ body {
   </div>
 </div>
 
-<!-- ====== Setup Page ====== -->
+<!-- Setup Page -->
 <div class="setup-page" id="setupPage">
   <div class="setup-card">
     <div class="setup-icon">📖</div>
     <div class="setup-title">英语语感解惑器</div>
-    <div class="setup-subtitle">刷帖遇到生词？选中即解，秒懂俚语语感</div>
+    <div class="setup-subtitle">刷帖遇到生词？点击即解，秒懂俚语语感</div>
 
     <div class="input-group">
       <label>DeepSeek API Key</label>
@@ -382,10 +424,9 @@ body {
   </div>
 </div>
 
-<!-- ====== Translate Page ====== -->
+<!-- Translate Page -->
 <div class="translate-page hidden" id="translatePage">
 
-  <!-- Header -->
   <div class="header">
     <span class="header-title">英语语感解惑器</span>
     <button class="header-btn" id="openSettings" type="button" title="设置">⚙️</button>
@@ -394,8 +435,19 @@ body {
   <!-- Input Section -->
   <div class="section">
     <div class="section-label">帖子原文</div>
-    <textarea class="textarea" id="postText" placeholder="粘贴或输入英文帖子内容..."></textarea>
-    <div class="selection-hint empty" id="selectionHint">长按或拖动选中要解释的词</div>
+    <textarea class="textarea" id="postText" placeholder="粘贴或输入英文帖子内容…"></textarea>
+
+    <!-- Word chips -->
+    <div class="chips-container" id="chipsContainer">
+      <span class="chips-placeholder">输入内容后自动拆分为可点击的单词</span>
+    </div>
+
+    <!-- Selection hint + clear -->
+    <div class="selection-row">
+      <span class="selection-hint" id="selectionHint">点击单词选中，支持多选</span>
+      <button class="clear-selection" id="clearSelection" type="button">清除</button>
+    </div>
+
     <button class="btn btn-primary" id="explainBtn" type="button" disabled>
       💡 解释选中内容
     </button>
@@ -440,26 +492,28 @@ const SYSTEM_PROMPT = `你是一个极简的英语语感解惑器，专门帮人
 // ============================================================
 // DOM refs
 // ============================================================
-const $setupPage = document.getElementById('setupPage');
+const $setupPage    = document.getElementById('setupPage');
 const $translatePage = document.getElementById('translatePage');
-const $apiKeyInput = document.getElementById('apiKeyInput');
-const $saveKeyBtn = document.getElementById('saveKeyBtn');
-const $toggleKey = document.getElementById('toggleKey');
+const $apiKeyInput  = document.getElementById('apiKeyInput');
+const $saveKeyBtn   = document.getElementById('saveKeyBtn');
+const $toggleKey    = document.getElementById('toggleKey');
 
-const $postText = document.getElementById('postText');
+const $postText      = document.getElementById('postText');
+const $chipsContainer = document.getElementById('chipsContainer');
 const $selectionHint = document.getElementById('selectionHint');
-const $explainBtn = document.getElementById('explainBtn');
-const $resultArea = document.getElementById('resultArea');
-const $resultText = document.getElementById('resultText');
-const $copyBtn = document.getElementById('copyBtn');
+const $clearSelection = document.getElementById('clearSelection');
+const $explainBtn    = document.getElementById('explainBtn');
+const $resultArea    = document.getElementById('resultArea');
+const $resultText    = document.getElementById('resultText');
+const $copyBtn       = document.getElementById('copyBtn');
 
-const $openSettings = document.getElementById('openSettings');
-const $settingsModal = document.getElementById('settingsModal');
-const $newKeyInput = document.getElementById('newKeyInput');
-const $toggleNewKey = document.getElementById('toggleNewKey');
-const $saveNewKey = document.getElementById('saveNewKey');
+const $openSettings   = document.getElementById('openSettings');
+const $settingsModal  = document.getElementById('settingsModal');
+const $newKeyInput    = document.getElementById('newKeyInput');
+const $toggleNewKey   = document.getElementById('toggleNewKey');
+const $saveNewKey     = document.getElementById('saveNewKey');
 const $cancelSettings = document.getElementById('cancelSettings');
-const $clearKey = document.getElementById('clearKey');
+const $clearKey       = document.getElementById('clearKey');
 
 const $toast = document.getElementById('toast');
 
@@ -486,7 +540,7 @@ function showTranslatePage() {
 }
 
 // ============================================================
-// Toast helper
+// Toast
 // ============================================================
 let toastTimer;
 function showToast(msg) {
@@ -497,98 +551,157 @@ function showToast(msg) {
 }
 
 // ============================================================
-// Password toggle helpers
+// Password toggle
 // ============================================================
-function setupPasswordToggle(toggleBtn, inputEl) {
-  toggleBtn.addEventListener('click', () => {
-    const isPassword = inputEl.type === 'password';
-    inputEl.type = isPassword ? 'text' : 'password';
-    toggleBtn.textContent = isPassword ? '🙈' : '👁️';
+function setupPasswordToggle(btn, input) {
+  btn.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? '🙈' : '👁️';
   });
 }
 setupPasswordToggle($toggleKey, $apiKeyInput);
 setupPasswordToggle($toggleNewKey, $newKeyInput);
 
 // ============================================================
-// Setup Page: Save API Key
+// Setup Page: Save Key
 // ============================================================
 $saveKeyBtn.addEventListener('click', () => {
   const key = $apiKeyInput.value.trim();
-  if (!key) {
-    showToast('请输入 API Key');
-    return;
-  }
+  if (!key) { showToast('请输入 API Key'); return; }
   localStorage.setItem(STORAGE_KEY, key);
   showTranslatePage();
 });
 
 // ============================================================
-// Selection detection
+// Word chips — the core interaction
 // ============================================================
-function getSelection() {
-  const start = $postText.selectionStart;
-  const end = $postText.selectionEnd;
-  if (start === end) return null;
-  return {
-    text: $postText.value.substring(start, end).trim(),
-    start,
-    end
-  };
+let selectedIndices = new Set();
+
+/** Split textarea content by whitespace, return non-empty tokens */
+function getWords() {
+  return $postText.value.split(/\s+/).filter(w => w.length > 0);
 }
 
-function updateSelectionUI() {
-  const sel = getSelection();
+/** Rebuild all chips from current textarea content */
+function renderChips() {
+  const words = getWords();
+  $chipsContainer.innerHTML = '';
 
-  if (sel && sel.text) {
-    $selectionHint.textContent = `已选中: "${sel.text}"`;
-    $selectionHint.classList.remove('empty');
-    $explainBtn.disabled = false;
+  if (words.length === 0) {
+    $chipsContainer.innerHTML = '<span class="chips-placeholder">输入内容后自动拆分为可点击的单词</span>';
   } else {
-    $selectionHint.textContent = '长按或拖动选中要解释的词';
-    $selectionHint.classList.add('empty');
+    words.forEach((word, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'word-chip';
+      chip.textContent = word;
+      chip.dataset.index = i;
+      chip.addEventListener('click', (e) => {
+        e.preventDefault();
+        toggleChip(i, chip);
+      });
+      // Re-apply selected state for existing selections that survived
+      // (indices still valid since we just rebuilt)
+      if (selectedIndices.has(i)) {
+        chip.classList.add('selected');
+      }
+      $chipsContainer.appendChild(chip);
+      // Space between words
+      if (i < words.length - 1) {
+        $chipsContainer.appendChild(document.createTextNode(' '));
+      }
+    });
+  }
+
+  // Clean up indices that are now out of range
+  const cleaned = new Set();
+  for (const idx of selectedIndices) {
+    if (idx < words.length) cleaned.add(idx);
+  }
+  selectedIndices = cleaned;
+
+  refreshSelectionUI();
+}
+
+/** Toggle a single chip's selection state */
+function toggleChip(index, chipEl) {
+  if (selectedIndices.has(index)) {
+    selectedIndices.delete(index);
+    chipEl.classList.remove('selected');
+  } else {
+    selectedIndices.add(index);
+    chipEl.classList.add('selected');
+  }
+  refreshSelectionUI();
+}
+
+/** Update hint text, button state, clear-button visibility */
+function refreshSelectionUI() {
+  const words = getWords();
+  const selected = [...selectedIndices]
+    .sort((a, b) => a - b)
+    .map(i => words[i])
+    .filter(Boolean);
+
+  if (selected.length > 0) {
+    $selectionHint.textContent = `已选: ${selected.join(' ')}`;
+    $selectionHint.classList.add('has-selection');
+    $explainBtn.disabled = false;
+    $clearSelection.style.display = 'inline';
+  } else {
+    $selectionHint.textContent = words.length > 0
+      ? '点击单词选中，支持多选'
+      : '输入内容后自动拆分为可点击的单词';
+    $selectionHint.classList.remove('has-selection');
     $explainBtn.disabled = true;
+    $clearSelection.style.display = 'none';
   }
 }
 
-// Detect selection — use selectionchange for cross-platform reliability.
-// touchend/mouseup fire before the mobile browser has finished updating
-// the selection range; selectionchange fires right when it actually changes.
-// No activeElement guard: we want to clear the hint when the user taps away
-// and the textarea selection is cleared (which also fires selectionchange).
-let _selDebounce;
-document.addEventListener('selectionchange', () => {
-  clearTimeout(_selDebounce);
-  _selDebounce = setTimeout(updateSelectionUI, 80);
+/** Clear all selections */
+function clearAllSelections() {
+  selectedIndices.clear();
+  $chipsContainer.querySelectorAll('.word-chip.selected').forEach(c => c.classList.remove('selected'));
+  refreshSelectionUI();
+}
+
+$clearSelection.addEventListener('click', clearAllSelections);
+
+// Debounced re-render on text input
+let renderTimer;
+$postText.addEventListener('input', () => {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(() => {
+    selectedIndices.clear();  // text changed → invalidate all selections
+    renderChips();
+  }, 350);
 });
 
-// Keyboard-based selection (shift+arrows etc.) — quicker debounce
-$postText.addEventListener('keyup', () => {
-  clearTimeout(_selDebounce);
-  _selDebounce = setTimeout(updateSelectionUI, 0);
-});
-
-// When the user taps back into the textarea after being away, re-sync the
-// selection hint. Otherwise it could show a stale selection that no longer exists.
-$postText.addEventListener('focus', () => {
-  clearTimeout(_selDebounce);
-  _selDebounce = setTimeout(updateSelectionUI, 10);
+// Also handle paste explicitly for snappier response
+$postText.addEventListener('paste', () => {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(() => {
+    selectedIndices.clear();
+    renderChips();
+  }, 200);
 });
 
 // ============================================================
-// Translate / Explain
+// Explain
 // ============================================================
 $explainBtn.addEventListener('click', async () => {
   const fullText = $postText.value.trim();
-  if (!fullText) {
-    showToast('请先输入帖子内容');
-    return;
-  }
+  if (!fullText) { showToast('请先输入帖子内容'); return; }
 
-  const sel = getSelection();
-  if (!sel || !sel.text) {
-    showToast('请先选中要解释的词');
-    return;
-  }
+  const words = getWords();
+  const selected = [...selectedIndices]
+    .sort((a, b) => a - b)
+    .map(i => words[i])
+    .filter(Boolean);
+
+  if (selected.length === 0) { showToast('请先点击选中要解释的词'); return; }
+
+  const selectedText = selected.join(' ');
 
   // Loading state
   $explainBtn.disabled = true;
@@ -596,11 +709,10 @@ $explainBtn.addEventListener('click', async () => {
   $resultArea.style.display = 'none';
 
   try {
-    const explanation = await callDeepSeek(fullText, sel.text);
+    const explanation = await callDeepSeek(fullText, selectedText);
     $resultText.textContent = explanation;
     $resultText.classList.remove('error');
     $resultArea.style.display = 'block';
-    // Scroll result into view
     $resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (err) {
     $resultText.textContent = err.message;
@@ -608,15 +720,13 @@ $explainBtn.addEventListener('click', async () => {
     $resultArea.style.display = 'block';
   } finally {
     $explainBtn.textContent = '💡 解释选中内容';
-    updateSelectionUI();
+    refreshSelectionUI();
   }
 });
 
 async function callDeepSeek(fullText, selectedText) {
   const apiKey = localStorage.getItem(STORAGE_KEY);
-  if (!apiKey) {
-    throw new Error('未找到 API Key，请重新设置');
-  }
+  if (!apiKey) throw new Error('未找到 API Key，请重新设置');
 
   const userMessage = `我在刷帖子时看到这段话：
 
@@ -649,35 +759,23 @@ async function callDeepSeek(fullText, selectedText) {
     });
   } catch (err) {
     clearTimeout(timeoutId);
-    if (err.name === 'AbortError') {
-      throw new Error('请求超时，请检查网络后重试');
-    }
+    if (err.name === 'AbortError') throw new Error('请求超时，请检查网络后重试');
     throw new Error('网络连接失败，请检查网络后重试');
   }
 
   clearTimeout(timeoutId);
 
   if (!res.ok) {
-    if (res.status === 401) {
-      throw new Error('API Key 无效，请点击右上角 ⚙️ 重新设置');
-    }
-    if (res.status === 429) {
-      throw new Error('请求太频繁，请稍后再试');
-    }
+    if (res.status === 401) throw new Error('API Key 无效，请点击右上角 ⚙️ 重新设置');
+    if (res.status === 429) throw new Error('请求太频繁，请稍后再试');
     throw new Error(`请求失败 (${res.status})，请稍后重试`);
   }
 
   let data;
-  try {
-    data = await res.json();
-  } catch {
-    throw new Error('响应解析失败，请稍后重试');
-  }
+  try { data = await res.json(); } catch { throw new Error('响应解析失败，请稍后重试'); }
 
   const content = data?.choices?.[0]?.message?.content;
-  if (!content) {
-    throw new Error('未收到有效回复，请重试');
-  }
+  if (!content) throw new Error('未收到有效回复，请重试');
 
   return content;
 }
@@ -688,16 +786,13 @@ async function callDeepSeek(fullText, selectedText) {
 $copyBtn.addEventListener('click', async () => {
   const text = $resultText.textContent;
   if (!text) return;
-
   try {
     await navigator.clipboard.writeText(text);
     showToast('✅ 已复制到剪贴板');
   } catch {
-    // Fallback for older browsers / non-HTTPS
     const ta = document.createElement('textarea');
     ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
+    ta.style.cssText = 'position:fixed;left:-9999px';
     document.body.appendChild(ta);
     ta.select();
     document.execCommand('copy');
@@ -714,22 +809,15 @@ $openSettings.addEventListener('click', () => {
   $settingsModal.classList.add('open');
 });
 
-$cancelSettings.addEventListener('click', () => {
-  $settingsModal.classList.remove('open');
-});
+$cancelSettings.addEventListener('click', () => $settingsModal.classList.remove('open'));
 
 $settingsModal.addEventListener('click', (e) => {
-  if (e.target === $settingsModal) {
-    $settingsModal.classList.remove('open');
-  }
+  if (e.target === $settingsModal) $settingsModal.classList.remove('open');
 });
 
 $saveNewKey.addEventListener('click', () => {
   const newKey = $newKeyInput.value.trim();
-  if (!newKey) {
-    showToast('请输入新的 API Key');
-    return;
-  }
+  if (!newKey) { showToast('请输入新的 API Key'); return; }
   localStorage.setItem(STORAGE_KEY, newKey);
   $settingsModal.classList.remove('open');
   showToast('✅ API Key 已更新');
@@ -740,8 +828,9 @@ $clearKey.addEventListener('click', () => {
     localStorage.removeItem(STORAGE_KEY);
     $settingsModal.classList.remove('open');
     $postText.value = '';
+    selectedIndices.clear();
+    renderChips();
     $resultArea.style.display = 'none';
-    updateSelectionUI();
     showSetupPage();
   }
 });
