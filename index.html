@@ -487,7 +487,7 @@ const SYSTEM_PROMPT = `你是一个极简的英语语感解惑器，专门帮人
 - 如果有使用禁忌（比如很粗鲁、过时、特定圈子才用），一句话点明。
 - 如果要对比相近词，最多对比一个，用"不是XX那种感觉，更像是XX"的格式。
 - **若这个词有普通字典义和网络俚语义，默认忽略普通义，只解释在社交帖子里的那层意思。**
-- 整个回答不超过4句话。不要打招呼，不要结尾，不要问我是否还有问题。`;
+- 整个回答不超过10句话。不要打招呼，不要结尾，不要问我是否还有问题。`;
 
 // ============================================================
 // DOM refs
@@ -746,7 +746,7 @@ async function callDeepSeek(fullText, selectedText) {
         'Authorization': `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: 'deepseek-v4-pro',
+        model: 'deepseek-v4-flash',
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: userMessage }
