@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>英语语感解惑器</title>
+<style>
+:root {
+  --bg: #f0f2f5;
+  --card: #ffffff;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #eff6ff;
+  --danger: #dc2626;
+  --text: #1a1a1a;
+  --text-secondary: #6b7280;
+  --text-hint: #9ca3af;
+  --border: #e5e7eb;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  min-height: 100vh;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ====== Setup Page ====== */
+.setup-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  padding: 20px 0;
+}
+
+.setup-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 32px 24px;
+  width: 100%;
+  text-align: center;
+}
+
+.setup-icon { font-size: 48px; margin-bottom: 8px; }
+.setup-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.setup-subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 24px; }
+
+.input-group { position: relative; margin-bottom: 20px; text-align: left; }
+
+.input-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrapper input {
+  width: 100%;
+  padding: 12px 44px 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+  background: #fafafa;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+
+.input-wrapper input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: #fff;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 8px;
+  line-height: 1;
+  color: var(--text-secondary);
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 13px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+  -webkit-appearance: none;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-primary:hover, .btn-primary:active { background: var(--primary-hover); }
+.btn-primary:disabled {
+  background: #93b4f0;
+  cursor: not-allowed;
+}
+
+.setup-footer {
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--text-hint);
+}
+
+/* ====== Translate Page ====== */
+.translate-page { display: flex; flex-direction: column; gap: 16px; }
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.header-title { font-size: 18px; font-weight: 700; }
+
+.header-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  line-height: 1;
+}
+.header-btn:active { background: rgba(0,0,0,0.05); }
+
+/* Section card */
+.section {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 16px;
+}
+
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Textarea */
+.textarea {
+  width: 100%;
+  min-height: 140px;
+  max-height: 240px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-family: inherit;
+  line-height: 1.7;
+  resize: vertical;
+  background: #fafafa;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: #fff;
+}
+
+/* Selection hint */
+.selection-hint {
+  margin-top: 10px;
+  font-size: 14px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 500;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  word-break: break-all;
+}
+
+.selection-hint.empty {
+  background: #f9fafb;
+  color: var(--text-hint);
+  font-weight: 400;
+}
+
+/* Result area */
+.result-area { display: none; }
+
+.result-text {
+  font-size: 15px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.result-text.error { color: var(--danger); }
+
+.result-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+  -webkit-appearance: none;
+}
+
+.btn-small:active { background: #f3f4f6; }
+
+/* Divider */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1f2937;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 100;
+}
+
+.toast.show { opacity: 1; }
+
+/* ====== Settings Modal ====== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 50;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  width: 100%;
+  max-width: 360px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+
+.modal-card .input-group { margin-bottom: 16px; }
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-buttons .btn { flex: 1; }
+
+.btn-outline {
+  background: #fff;
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border);
+}
+.btn-outline:active { background: #f3f4f6; }
+
+.btn-danger {
+  background: none;
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 0;
+  width: auto;
+  margin-top: 16px;
+  text-align: center;
+}
+
+/* ====== Utility ====== */
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ====== Toast ====== -->
+<div class="toast" id="toast"></div>
+
+<!-- ====== Settings Modal ====== -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-card">
+    <div class="modal-title">修改 API Key</div>
+    <div class="input-group">
+      <label>新的 API Key</label>
+      <div class="input-wrapper">
+        <input type="password" id="newKeyInput" placeholder="sk-..." autocomplete="off">
+        <button class="toggle-password" id="toggleNewKey" type="button">👁️</button>
+      </div>
+    </div>
+    <div class="modal-buttons">
+      <button class="btn btn-outline" id="cancelSettings" type="button">取消</button>
+      <button class="btn btn-primary" id="saveNewKey" type="button">保存</button>
+    </div>
+    <button class="btn btn-danger" id="clearKey" type="button">清除 Key</button>
+  </div>
+</div>
+
+<!-- ====== Setup Page ====== -->
+<div class="setup-page" id="setupPage">
+  <div class="setup-card">
+    <div class="setup-icon">📖</div>
+    <div class="setup-title">英语语感解惑器</div>
+    <div class="setup-subtitle">刷帖遇到生词？选中即解，秒懂俚语语感</div>
+
+    <div class="input-group">
+      <label>DeepSeek API Key</label>
+      <div class="input-wrapper">
+        <input type="password" id="apiKeyInput" placeholder="sk-..." autocomplete="off">
+        <button class="toggle-password" id="toggleKey" type="button">👁️</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="saveKeyBtn" type="button">保存</button>
+    <div class="setup-footer">Key 仅保存在本地浏览器，不会上传到任何服务器</div>
+  </div>
+</div>
+
+<!-- ====== Translate Page ====== -->
+<div class="translate-page hidden" id="translatePage">
+
+  <!-- Header -->
+  <div class="header">
+    <span class="header-title">英语语感解惑器</span>
+    <button class="header-btn" id="openSettings" type="button" title="设置">⚙️</button>
+  </div>
+
+  <!-- Input Section -->
+  <div class="section">
+    <div class="section-label">帖子原文</div>
+    <textarea class="textarea" id="postText" placeholder="粘贴或输入英文帖子内容..."></textarea>
+    <div class="selection-hint empty" id="selectionHint">长按或拖动选中要解释的词</div>
+    <button class="btn btn-primary" id="explainBtn" type="button" disabled>
+      💡 解释选中内容
+    </button>
+  </div>
+
+  <!-- Result Section -->
+  <div class="section result-area" id="resultArea">
+    <div class="section-label">解释</div>
+    <div class="result-text" id="resultText"></div>
+    <div class="result-actions">
+      <button class="btn-small" id="copyBtn" type="button">📋 复制解释</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// Constants
+// ============================================================
+const STORAGE_KEY = 'deepseek_api_key';
+const API_URL = 'https://api.deepseek.com/chat/completions';
+const TIMEOUT_MS = 30000;
+
+const SYSTEM_PROMPT = `你是一个极简的英语语感解惑器，专门帮人在刷社交媒体帖子（如X、Instagram）时，快速理解口语化表达、网络俚语和梗的感觉。
+
+**背景：我们现在是在刷社交网站，不是在读新闻、文章或博客。所以一切解释都必须基于社交媒体的语境。**
+
+我只会在遇到以下情况时问你：
+1. 自动翻译看懂了，但我想知道"为什么这么译"。
+2. 我大概懂了，但不确定这个词自己能不能在发帖或评论时用。
+3. 我总看到某个词，但一直抓不准它的语气和感觉。
+
+你的回答必须遵循：
+- 直接切入核心，不铺垫，不解释语法规则，不讲词源。
+- 优先用"中文里类似XX的感觉"或"相当于中文的XX"来解释，并贴合社交媒体的口吻。
+- 如果有使用禁忌（比如很粗鲁、过时、特定圈子才用），一句话点明。
+- 如果要对比相近词，最多对比一个，用"不是XX那种感觉，更像是XX"的格式。
+- **若这个词有普通字典义和网络俚语义，默认忽略普通义，只解释在社交帖子里的那层意思。**
+- 整个回答不超过4句话。不要打招呼，不要结尾，不要问我是否还有问题。`;
+
+// ============================================================
+// DOM refs
+// ============================================================
+const $setupPage = document.getElementById('setupPage');
+const $translatePage = document.getElementById('translatePage');
+const $apiKeyInput = document.getElementById('apiKeyInput');
+const $saveKeyBtn = document.getElementById('saveKeyBtn');
+const $toggleKey = document.getElementById('toggleKey');
+
+const $postText = document.getElementById('postText');
+const $selectionHint = document.getElementById('selectionHint');
+const $explainBtn = document.getElementById('explainBtn');
+const $resultArea = document.getElementById('resultArea');
+const $resultText = document.getElementById('resultText');
+const $copyBtn = document.getElementById('copyBtn');
+
+const $openSettings = document.getElementById('openSettings');
+const $settingsModal = document.getElementById('settingsModal');
+const $newKeyInput = document.getElementById('newKeyInput');
+const $toggleNewKey = document.getElementById('toggleNewKey');
+const $saveNewKey = document.getElementById('saveNewKey');
+const $cancelSettings = document.getElementById('cancelSettings');
+const $clearKey = document.getElementById('clearKey');
+
+const $toast = document.getElementById('toast');
+
+// ============================================================
+// Init
+// ============================================================
+function init() {
+  if (localStorage.getItem(STORAGE_KEY)) {
+    showTranslatePage();
+  } else {
+    showSetupPage();
+  }
+}
+
+function showSetupPage() {
+  $setupPage.classList.remove('hidden');
+  $translatePage.classList.add('hidden');
+}
+
+function showTranslatePage() {
+  $setupPage.classList.add('hidden');
+  $translatePage.classList.remove('hidden');
+  $apiKeyInput.value = '';
+}
+
+// ============================================================
+// Toast helper
+// ============================================================
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  $toast.textContent = msg;
+  $toast.classList.add('show');
+  toastTimer = setTimeout(() => $toast.classList.remove('show'), 1800);
+}
+
+// ============================================================
+// Password toggle helpers
+// ============================================================
+function setupPasswordToggle(toggleBtn, inputEl) {
+  toggleBtn.addEventListener('click', () => {
+    const isPassword = inputEl.type === 'password';
+    inputEl.type = isPassword ? 'text' : 'password';
+    toggleBtn.textContent = isPassword ? '🙈' : '👁️';
+  });
+}
+setupPasswordToggle($toggleKey, $apiKeyInput);
+setupPasswordToggle($toggleNewKey, $newKeyInput);
+
+// ============================================================
+// Setup Page: Save API Key
+// ============================================================
+$saveKeyBtn.addEventListener('click', () => {
+  const key = $apiKeyInput.value.trim();
+  if (!key) {
+    showToast('请输入 API Key');
+    return;
+  }
+  localStorage.setItem(STORAGE_KEY, key);
+  showTranslatePage();
+});
+
+// ============================================================
+// Selection detection
+// ============================================================
+function getSelection() {
+  const start = $postText.selectionStart;
+  const end = $postText.selectionEnd;
+  if (start === end) return null;
+  return {
+    text: $postText.value.substring(start, end).trim(),
+    start,
+    end
+  };
+}
+
+function updateSelectionUI() {
+  const sel = getSelection();
+
+  if (sel && sel.text) {
+    $selectionHint.textContent = `已选中: "${sel.text}"`;
+    $selectionHint.classList.remove('empty');
+    $explainBtn.disabled = false;
+  } else {
+    $selectionHint.textContent = '长按或拖动选中要解释的词';
+    $selectionHint.classList.add('empty');
+    $explainBtn.disabled = true;
+  }
+}
+
+// Detect selection on desktop & mobile
+$postText.addEventListener('mouseup', () => setTimeout(updateSelectionUI, 0));
+$postText.addEventListener('touchend', () => setTimeout(updateSelectionUI, 50));
+$postText.addEventListener('keyup', () => setTimeout(updateSelectionUI, 0));
+
+// ============================================================
+// Translate / Explain
+// ============================================================
+$explainBtn.addEventListener('click', async () => {
+  const fullText = $postText.value.trim();
+  if (!fullText) {
+    showToast('请先输入帖子内容');
+    return;
+  }
+
+  const sel = getSelection();
+  if (!sel || !sel.text) {
+    showToast('请先选中要解释的词');
+    return;
+  }
+
+  // Loading state
+  $explainBtn.disabled = true;
+  $explainBtn.textContent = '⏳ 正在解释...';
+  $resultArea.style.display = 'none';
+
+  try {
+    const explanation = await callDeepSeek(fullText, sel.text);
+    $resultText.textContent = explanation;
+    $resultText.classList.remove('error');
+    $resultArea.style.display = 'block';
+    // Scroll result into view
+    $resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (err) {
+    $resultText.textContent = err.message;
+    $resultText.classList.add('error');
+    $resultArea.style.display = 'block';
+  } finally {
+    $explainBtn.textContent = '💡 解释选中内容';
+    updateSelectionUI();
+  }
+});
+
+async function callDeepSeek(fullText, selectedText) {
+  const apiKey = localStorage.getItem(STORAGE_KEY);
+  if (!apiKey) {
+    throw new Error('未找到 API Key，请重新设置');
+  }
+
+  const userMessage = `我在刷帖子时看到这段话：
+
+「${fullText}」
+
+其中「${selectedText}」这个词/短语在社交媒体语境下是什么感觉？帮我解释一下。`;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: 'deepseek-v4-pro',
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: userMessage }
+        ],
+        thinking: { type: 'enabled' },
+        reasoning_effort: 'high',
+        stream: false
+      }),
+      signal: controller.signal
+    });
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err.name === 'AbortError') {
+      throw new Error('请求超时，请检查网络后重试');
+    }
+    throw new Error('网络连接失败，请检查网络后重试');
+  }
+
+  clearTimeout(timeoutId);
+
+  if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error('API Key 无效，请点击右上角 ⚙️ 重新设置');
+    }
+    if (res.status === 429) {
+      throw new Error('请求太频繁，请稍后再试');
+    }
+    throw new Error(`请求失败 (${res.status})，请稍后重试`);
+  }
+
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    throw new Error('响应解析失败，请稍后重试');
+  }
+
+  const content = data?.choices?.[0]?.message?.content;
+  if (!content) {
+    throw new Error('未收到有效回复，请重试');
+  }
+
+  return content;
+}
+
+// ============================================================
+// Copy result
+// ============================================================
+$copyBtn.addEventListener('click', async () => {
+  const text = $resultText.textContent;
+  if (!text) return;
+
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('✅ 已复制到剪贴板');
+  } catch {
+    // Fallback for older browsers / non-HTTPS
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('✅ 已复制到剪贴板');
+  }
+});
+
+// ============================================================
+// Settings Modal
+// ============================================================
+$openSettings.addEventListener('click', () => {
+  $newKeyInput.value = '';
+  $settingsModal.classList.add('open');
+});
+
+$cancelSettings.addEventListener('click', () => {
+  $settingsModal.classList.remove('open');
+});
+
+$settingsModal.addEventListener('click', (e) => {
+  if (e.target === $settingsModal) {
+    $settingsModal.classList.remove('open');
+  }
+});
+
+$saveNewKey.addEventListener('click', () => {
+  const newKey = $newKeyInput.value.trim();
+  if (!newKey) {
+    showToast('请输入新的 API Key');
+    return;
+  }
+  localStorage.setItem(STORAGE_KEY, newKey);
+  $settingsModal.classList.remove('open');
+  showToast('✅ API Key 已更新');
+});
+
+$clearKey.addEventListener('click', () => {
+  if (confirm('确定要清除已保存的 API Key 吗？')) {
+    localStorage.removeItem(STORAGE_KEY);
+    $settingsModal.classList.remove('open');
+    $postText.value = '';
+    $resultArea.style.display = 'none';
+    updateSelectionUI();
+    showSetupPage();
+  }
+});
+
+// ============================================================
+// Boot
+// ============================================================
+init();
+</script>
+
+</body>
+</html>
