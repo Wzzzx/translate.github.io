@@ -550,10 +550,29 @@ function updateSelectionUI() {
   }
 }
 
-// Detect selection on desktop & mobile
-$postText.addEventListener('mouseup', () => setTimeout(updateSelectionUI, 0));
-$postText.addEventListener('touchend', () => setTimeout(updateSelectionUI, 50));
-$postText.addEventListener('keyup', () => setTimeout(updateSelectionUI, 0));
+// Detect selection — use selectionchange for cross-platform reliability.
+// touchend/mouseup fire before the mobile browser has finished updating
+// the selection range; selectionchange fires right when it actually changes.
+// No activeElement guard: we want to clear the hint when the user taps away
+// and the textarea selection is cleared (which also fires selectionchange).
+let _selDebounce;
+document.addEventListener('selectionchange', () => {
+  clearTimeout(_selDebounce);
+  _selDebounce = setTimeout(updateSelectionUI, 80);
+});
+
+// Keyboard-based selection (shift+arrows etc.) — quicker debounce
+$postText.addEventListener('keyup', () => {
+  clearTimeout(_selDebounce);
+  _selDebounce = setTimeout(updateSelectionUI, 0);
+});
+
+// When the user taps back into the textarea after being away, re-sync the
+// selection hint. Otherwise it could show a stale selection that no longer exists.
+$postText.addEventListener('focus', () => {
+  clearTimeout(_selDebounce);
+  _selDebounce = setTimeout(updateSelectionUI, 10);
+});
 
 // ============================================================
 // Translate / Explain
