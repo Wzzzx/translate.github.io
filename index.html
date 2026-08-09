@@ -148,12 +148,18 @@ body {
 
 .header-title { font-size: 18px; font-weight: 700; }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .header-btn {
   background: none;
   border: none;
   font-size: 22px;
   cursor: pointer;
-  padding: 6px 10px;
+  padding: 6px 8px;
   border-radius: var(--radius-sm);
   line-height: 1;
 }
@@ -608,8 +614,10 @@ body {
 
   <div class="header">
     <span class="header-title">英语语感解惑器</span>
-    <button class="header-btn" id="openHistory" type="button" title="历史">📜</button>
-    <button class="header-btn" id="openSettings" type="button" title="设置">⚙️</button>
+    <span class="header-actions">
+      <button class="header-btn" id="openHistory" type="button" title="历史">📜</button>
+      <button class="header-btn" id="openSettings" type="button" title="设置">⚙️</button>
+    </span>
   </div>
 
   <!-- Input Section -->
